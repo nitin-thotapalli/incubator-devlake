@@ -1,0 +1,30 @@
+version: '3.8'
+
+services:
+  cyclefix-dashboard:
+    build: .
+    container_name: cyclefix-ai-dashboard
+    ports:
+      - "8501:8501"
+    environment:
+      - DEVLAKE_DB_HOST=${DEVLAKE_DB_HOST:-mysql}
+      - DEVLAKE_DB_PORT=${DEVLAKE_DB_PORT:-3306}
+      - DEVLAKE_DB_USER=${DEVLAKE_DB_USER:-devlake}
+      - DEVLAKE_DB_PASSWORD=${DEVLAKE_DB_PASSWORD:-password}
+      - DEVLAKE_DB_NAME=${DEVLAKE_DB_NAME:-lake}
+    volumes:
+      - ./:/app
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8501/_stcore/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    networks:
+      - devlake-network
+
+networks:
+  devlake-network:
+    external: true
+    name: devlake_default
